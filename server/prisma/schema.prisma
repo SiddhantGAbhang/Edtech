@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   // "STUDENT" or "TEACHER"
+  createdAt DateTime @default(now())
+
+  studentProgress StudentProgress[]
+  chatHistory     ChatHistory[]
+}
+
+model StudentProgress {
+  id        String   @id @default(uuid())
+  studentId String
+  topic     String
+  status    String   // "mastered", "failed", "root_cause", "pending"
+  updatedAt DateTime @updatedAt
+
+  student   User     @relation(fields: [studentId], references: [id])
+  @@unique([studentId, topic])
+}
+
+model ChatHistory {
+  id        String   @id @default(uuid())
+  studentId String
+  role      String   // "user" or "tutor"
+  content   String
+  createdAt DateTime @default(now())
+
+  student   User     @relation(fields: [studentId], references: [id])
+}
